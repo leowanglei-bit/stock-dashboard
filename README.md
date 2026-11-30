@@ -19,6 +19,7 @@
 | 🎯 **实时行情** | 新浪/腾讯双 API 获取实时价格，自动切换 |
 | 🔍 **智能搜索** | 全量 A 股清单（约 5200 只）放服务器、按需下发，搜索秒回 |
 | ☁️ **云端同步** | Supabase 自动保存 + 15 秒轮询，多端数据一致 |
+| 🧾 **场外基金** | 独立仓库 real-time-fund 以同源 iframe 嵌入 `/funds`：盘中估值、持仓收益、前十大重仓；主题跟随外壳 |
 | 💾 **本地持久化** | localStorage 缓存，离线可用 |
 | 🌙 **暗色/亮色主题** | 一键切换，持久化保存 |
 | 📱 **响应式设计** | 自适应桌面和移动端 |
@@ -35,7 +36,7 @@
 
 | 层 | 选型 |
 |:---|:---|
-| 框架 | **Next.js 16（App Router，`output: 'export'` 静态导出）** ＋ React 19 ＋ TypeScript；4 个静态路由：`/` 自选、`/broad` 宽基估值、`/settings` 设置、`/about` 关于 |
+| 框架 | **Next.js 16（App Router，`output: 'export'` 静态导出）** ＋ React 19 ＋ TypeScript；5 个静态路由：`/` 自选、`/broad` 宽基估值、`/funds` 场外基金、`/settings` 设置、`/about` 关于 |
 | 布局 | 全局顶栏（对标 etf.maxmeng.top：汉堡 + 品牌 + 消息 + 个人中心）＋ 左侧导航（桌面可折叠、≤900px 收成抽屉）＋ 仅「自选」页的行情工具条；状态由 `src/App.tsx` 的 `DashboardProvider` 跨路由共享 |
 | UI | **Ant Design 6**（cssinjs 主题，`ConfigProvider` 跟随暗/亮主题）＋ **Tailwind CSS 3**（颜色全部映射到 `src/index.css` 的 CSS 变量）＋ CSS Modules |
 | 字体 | `next/font/local` 自托管 Inter（不依赖 Google Fonts） |
@@ -105,6 +106,9 @@ npm run preview                                   # 本地静态预览 out/：ht
 app/                         # Next.js App Router
 ├── layout.tsx               # 全局布局：Inter 字体、metadata、AntdRegistry、AppShell
 ├── page.tsx                 # / 自选（板块网格）
+├── broad/page.tsx           # /broad 宽基估值（metadata 入口）
+├── funds/page.tsx           # /funds 场外基金（metadata 入口）
+├── funds/FundAppFrame.tsx   #   同源 iframe 嵌入 real-time-fund（加载态判定 + 主题跟随）
 ├── settings/page.tsx        # /settings 设置（行情、外观、数据）
 ├── about/page.tsx           # /about 关于
 ├── not-found.tsx            # 404
@@ -136,6 +140,7 @@ src/
 ├── lib/
 │   ├── supabase.ts          # Supabase 客户端（NEXT_PUBLIC_* 环境变量）
 │   ├── dataSource.ts        # 数据集取数（DATA_BASE + 并发去重）
+│   ├── fundApp.ts           # 场外嵌页地址：FUND_APP_URL + fundAppUrl(theme)
 │   └── assets.ts            # basePath 前缀 + SITE_ICON（public/Icon-60@3x.png）
 ├── hooks/
 │   ├── useLocalStorage.ts
@@ -145,6 +150,21 @@ src/
 ├── index.css                # 主题 CSS 变量 + CSS Modules 之外的全局样式
 └── App.module.css
 ```
+
+---
+
+## 🧾 场外基金（/funds）
+
+基金功能**不在本仓库**：`real-time-fund` 是独立仓库、独立部署在同域 `/real-time-fund/`，
+本仓库只提供外壳与入口（iframe 嵌入），不复制其代码——否则两套代码必然分叉。
+
+| 约定 | 说明 |
+|---|---|
+| 地址 | `src/lib/fundApp.ts` 的 `FUND_APP_URL`（默认 `/real-time-fund/`，`NEXT_PUBLIC_FUND_APP_URL` 可覆盖） |
+| 嵌入参数 | `fundAppUrl(theme)` 拼 `?embed=1&theme=light\|dark`；基金站据此隐藏自身品牌与页脚、并跟随主题 |
+| 数据 | 同源 → localStorage 互通（基金自选/持仓两边同一份）；键名不冲突：本站 `stock_*`，基金站 `funds`/`holdings`/`theme` |
+| 升级 | 只改基金仓库并重新部署，本仓库不动 |
+| 已知边界 | 窄屏保留基金站自己的精简顶栏（其「添加」按钮本就宽 0 不可见）；Supabase 未配置时其「关联板块」列为空 |
 
 ---
 
