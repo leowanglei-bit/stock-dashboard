@@ -11,12 +11,23 @@
  * 跨域读不到 contentDocument 时交回 onLoad。CSS 里遮罩还压在 iframe 下层做最后保险。
  */
 import { useEffect, useRef, useState } from 'react';
-import { FUND_APP_URL } from '@/src/lib/fundApp';
+import { FUND_APP_URL, fundAppUrl, type ThemeMode } from '@/src/lib/fundApp';
 import styles from './FundAppFrame.module.css';
 
 export default function FundAppFrame() {
   const [loaded, setLoaded] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>('dark');
   const frameRef = useRef<HTMLIFrameElement>(null);
+
+  // 主题跟随外壳：外壳切主题时只改 body 的 theme-light 类，这里观察它
+  useEffect(() => {
+    const read = () =>
+      setTheme(document.body.classList.contains('theme-light') ? 'light' : 'dark');
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = frameRef.current;
@@ -65,7 +76,7 @@ export default function FundAppFrame() {
         <iframe
           ref={frameRef}
           className={styles.frame}
-          src={FUND_APP_URL}
+          src={fundAppUrl(theme)}
           title="场外基金实时估值与持仓收益"
           onLoad={() => setLoaded(true)}
         />
