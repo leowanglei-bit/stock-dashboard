@@ -36,12 +36,13 @@
 ```
 app/            layout.tsx（AppShell 外壳）/ page.tsx（/ 自选）/ settings/ / about/ / not-found.tsx
                 broad/（page.tsx 只管 metadata；ValuationBoard.tsx 是客户端的表 + 运行时取数）
+                funds/（page.tsx 只管 metadata；FundAppFrame.tsx 以同源 iframe 嵌入 real-time-fund）
                 globals.css / fonts
 src/            App.tsx（DashboardProvider：全部业务状态）
                 store/context.ts（Context + useDashboard）
                 components/（AppShell 外壳、SiteHeader 全局顶栏、BoardToolbar 自选页工具条、
                              SectionGroup、BoardCard、StockRow、AddStockForm、Modal、ToastContainer）
-                hooks/ lib/（assets.ts、dataSource.ts、supabase.ts）types/ data/ index.css / App.module.css
+                hooks/ lib/（assets.ts、dataSource.ts、fundApp.ts、supabase.ts）types/ data/ index.css / App.module.css
 server/         app.py ＋ data.db ＋ requirements.txt ＋ supabase.sql（历史遗留，未参与构建）
 scripts/        构建与辅助脚本（fetch_index_valuation.mjs、gen_stock_db.py）
 public/data/    服务器下发的静态数据集：stocks.json（A 股清单）、index-valuation.json（宽基估值）
@@ -101,6 +102,13 @@ GitHub Pages 走子路径时资源前缀靠 `NEXT_PUBLIC_BASE_PATH` 注入 `base
   否则切路由会重建、行情轮询会重复。
 - **新增页面＝两处**：建 `app/<name>/page.tsx`，并在 `src/components/AppShell.tsx` 的 `NAV` 里加一项
   （图标 + `href` + 文案）；侧栏高亮按 `usePathname()` 精确匹配 `href`。
+- **「场外」（`/funds`）是 iframe 嵌入，不是本站代码**：real-time-fund 是独立仓库、独立部署在同域
+  `/real-time-fund/`，本仓库只负责外壳与入口。地址唯一来源是 `src/lib/fundApp.ts` 的 `FUND_APP_URL`
+  （默认同源相对路径，`NEXT_PUBLIC_FUND_APP_URL` 可覆盖），嵌页地址由 `fundAppUrl(theme)` 生成
+  `?embed=1&theme=light|dark`；被嵌入方据此隐藏自身品牌/页脚并跟随主题。**不要把基金代码复制进本仓库**——
+  两套代码必然分叉，升级只需重部署 real-time-fund。同源意味着两边 localStorage 互通，键名必须不冲突
+  （本站 `stock_*`；基金站 `funds`/`holdings`/`theme`）。
+  窄屏保留基金站自己的精简顶栏（其「添加」按钮本就宽 0 不可见），不要试图整块隐掉——会留一条空白玻璃带。
 - **UI 归属**：`SiteHeader`＝全局顶栏（汉堡 / 品牌 / 消息 / 个人中心，全路由一致，只放站点级入口）；
   `BoardToolbar`＝「自选」页工具条（行情 / 刷新类按钮），只由 `app/page.tsx` 渲染，别加进 SiteHeader。
 - **布局与侧栏**：外壳纵向——顶栏是第一行、横贯整宽，`.body` 才是「侧栏 + 内容」的横向容器；
