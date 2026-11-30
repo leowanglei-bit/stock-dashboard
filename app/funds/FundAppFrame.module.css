@@ -46,6 +46,8 @@
 }
 
 .frame {
+  position: relative;
+  z-index: 1; /* 遮罩若有残留也只能在后面，绝不盖住已渲染的基金页 */
   display: block;
   width: 100%;
   height: 100%;
@@ -56,6 +58,7 @@
 .loading {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: flex;
   align-items: center;
   justify-content: center;
