@@ -1,0 +1,76 @@
+/* 场外基金页：内容区铺满，iframe 自己滚，外层不再产生双滚动条 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 0;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 1.5rem;
+  font-size: 0.8rem;
+}
+
+.hint {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  color: var(--primary);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 4px;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.frameWrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card-bg);
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .bar {
+    font-size: 0.75rem;
+  }
+
+  /* 窄屏内容区高度有限，给嵌页一个可用下限 */
+  .frameWrap {
+    min-height: 68vh;
+  }
+}
