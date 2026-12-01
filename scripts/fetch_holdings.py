@@ -52,6 +52,20 @@ def _atomic_write_json(path: Path, payload: dict) -> None:
         raise
 
 
+def unchanged(payload: dict) -> bool:
+    """已有文件除 generatedAt 外内容一致时视为无变化，避免每天一个空提交。"""
+    if not OUT_FILE.exists():
+        return False
+    try:
+        old = json.loads(OUT_FILE.read_text())
+    except json.JSONDecodeError:
+        return False
+    old.pop("generatedAt", None)
+    new = dict(payload)
+    new.pop("generatedAt", None)
+    return old == new
+
+
 def access_token() -> str:
     """取可用 access_token；快过期就用 refresh_token 换新并按 Hermes 的格式写回。"""
     tokens = json.loads(TOKEN_FILE.read_text())
@@ -345,6 +359,9 @@ def build(dry_run: bool) -> dict:
     if dry_run:
         print(json.dumps(payload, ensure_ascii=False, indent=2)[:4000])
         print(f"\n[dry-run] positions={len(positions)} accounts={len(accounts)} points={len(points)}")
+    elif unchanged(payload):
+        print(f"数据无实质变化（数据日 {data_date}），不覆盖 {OUT_FILE}")
+        return payload
     else:
         _atomic_write_json(OUT_FILE, payload)
         print(
