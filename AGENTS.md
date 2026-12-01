@@ -35,6 +35,7 @@
 
 ```
 app/            layout.tsx（AppShell 外壳）/ page.tsx（/ 自选）/ settings/ / about/ / not-found.tsx
+                holdings/（page.tsx 只管 metadata；HoldingsBoard.tsx 客户端：持仓表 + 风险旗标 + 净值回撤）
                 broad/（page.tsx 只管 metadata；ValuationBoard.tsx 是客户端的表 + 运行时取数）
                 funds/（page.tsx 只管 metadata；FundAppFrame.tsx 以同源 iframe 嵌入 real-time-fund）
                 globals.css / fonts
@@ -44,8 +45,9 @@ src/            App.tsx（DashboardProvider：全部业务状态）
                              SectionGroup、BoardCard、StockRow、AddStockForm、Modal、ToastContainer）
                 hooks/ lib/（assets.ts、dataSource.ts、fundApp.ts、supabase.ts）types/ data/ index.css / App.module.css
 server/         app.py ＋ data.db ＋ requirements.txt ＋ supabase.sql（历史遗留，未参与构建）
-scripts/        构建与辅助脚本（fetch_index_valuation.mjs、gen_stock_db.py）
-public/data/    服务器下发的静态数据集：stocks.json（A 股清单）、index-valuation.json（宽基估值）
+scripts/        构建与辅助脚本（fetch_index_valuation.mjs、gen_stock_db.py、fetch_holdings.py）
+public/data/    服务器下发的静态数据集：stocks.json（A 股清单）、index-valuation.json（宽基估值）、
+                holdings.json（同花顺记账本持仓快照，仅本地生成，CI 不刷新）
 data/           boards.json（4 KB，小型兜底数据，git 忽略）
 out/            静态导出产物（勿手改，git 忽略）
 next.config.ts / tailwind.config.mjs / postcss.config.mjs / tsconfig.json / eslint.config.js
@@ -115,6 +117,11 @@ GitHub Pages 走子路径时资源前缀靠 `NEXT_PUBLIC_BASE_PATH` 注入 `base
   折叠侧栏＝不渲染 `<aside>`，别用 CSS 压宽度（品牌在顶栏，侧栏没有 logo 行）。
 - **静态资源**：`public/Icon-60@3x.png` 是站点图标与顶栏 logo 的唯一来源，路径走
   `src/lib/assets.ts` 的 `SITE_ICON`/`asset()`（裸 `<img>` 不带 `basePath`，子路径部署会 404）。
+- **持仓快照**：`public/data/holdings.json` 只由 `scripts/fetch_holdings.py` 生成（读 Hermes 的
+  TZZB OAuth 令牌，调 MCP 的 `promptAccountSelection`/`queryStockPosition`/`queryPnlSummary`），
+  **CI 不生成、前端不直连账本、任何令牌都不许进前端**；要更新就本地重跑并提交，页面显示快照的
+  数据日与生成时间。逐只当日盈亏按涨跌幅折算，KPI 当日盈亏取账本口径（两者允许小额差异）；
+  负成本标的（江阴银行）浮动盈亏/比例显示「—」且不计入合计，别在页面上「修正」成数字。
 - **数据集**：A 股清单与宽基估值只经 `src/lib/dataSource.ts` 的 `fetchDataset()` 从服务器取
   （`DATA_BASE` 默认同源 `/data`，`basePath` 已含）；**不要再 import 成模块、塞回 `src/data/` 或内联进 bundle**——
   迁走它们就是为了不让数据撑大首屏 JS（实测 1600→1259 KB）。取数失败必须落到界面提示，不许静默空列表。

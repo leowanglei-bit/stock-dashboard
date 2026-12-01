@@ -20,6 +20,7 @@
 | 🔍 **智能搜索** | 全量 A 股清单（约 5200 只）放服务器、按需下发，搜索秒回 |
 | ☁️ **云端同步** | Supabase 自动保存 + 15 秒轮询，多端数据一致 |
 | 🧾 **场外基金** | 独立仓库 real-time-fund 以同源 iframe 嵌入 `/funds`：盘中估值、持仓收益、前十大重仓；主题跟随外壳 |
+| 📦 **持仓** | `/holdings`：同花顺记账本快照——总资产/融资负债、持仓明细、集中度与净值回撤；数据由本地脚本取数生成静态 JSON |
 | 💾 **本地持久化** | localStorage 缓存，离线可用 |
 | 🌙 **暗色/亮色主题** | 一键切换，持久化保存 |
 | 📱 **响应式设计** | 自适应桌面和移动端 |
@@ -36,11 +37,11 @@
 
 | 层 | 选型 |
 |:---|:---|
-| 框架 | **Next.js 16（App Router，`output: 'export'` 静态导出）** ＋ React 19 ＋ TypeScript；5 个静态路由：`/` 自选、`/broad` 宽基估值、`/funds` 场外基金、`/settings` 设置、`/about` 关于 |
+| 框架 | **Next.js 16（App Router，`output: 'export'` 静态导出）** ＋ React 19 ＋ TypeScript；6 个静态路由：`/` 自选、`/holdings` 持仓、`/broad` 宽基估值、`/funds` 场外基金、`/settings` 设置、`/about` 关于 |
 | 布局 | 全局顶栏（对标 etf.maxmeng.top：汉堡 + 品牌 + 消息 + 个人中心）＋ 左侧导航（桌面可折叠、≤900px 收成抽屉）＋ 仅「自选」页的行情工具条；状态由 `src/App.tsx` 的 `DashboardProvider` 跨路由共享 |
 | UI | **Ant Design 6**（cssinjs 主题，`ConfigProvider` 跟随暗/亮主题）＋ **Tailwind CSS 3**（颜色全部映射到 `src/index.css` 的 CSS 变量）＋ CSS Modules |
 | 字体 | `next/font/local` 自托管 Inter（不依赖 Google Fonts） |
-| 数据 | `@supabase/supabase-js`（浏览器端直连）＋ 新浪/腾讯行情 API ＋ **静态数据集放服务器**：`public/data/stocks.json`（A 股清单）、`public/data/index-valuation.json`（宽基估值，`npm run refresh:valuation` 生成）；两者都**不打包进 JS**，页面运行时按需取 |
+| 数据 | `@supabase/supabase-js`（浏览器端直连）＋ 新浪/腾讯行情 API ＋ **静态数据集放服务器**：`public/data/stocks.json`（A 股清单）、`public/data/index-valuation.json`（宽基估值，`npm run refresh:valuation` 生成）、`public/data/holdings.json`（同花顺记账本持仓，`scripts/fetch_holdings.py` 本地生成，CI 不生成）；三者都**不打包进 JS**，页面运行时按需取 |
 | 部署 | GitHub Actions → `next build` → 上传 `out/` → GitHub Pages（项目子路径 `/stock-dashboard/`） |
 
 ---
@@ -61,6 +62,18 @@ npm run build                                     # 产物在 out/
 NEXT_PUBLIC_BASE_PATH=/stock-dashboard npm run build   # 构建 GitHub Pages 子路径版
 npm run preview                                   # 本地静态预览 out/：http://localhost:4173
 ```
+
+刷新「持仓」数据（需本机已装 finance venv 且 Hermes 已登录过 TZZB MCP）：
+
+```bash
+env -u PYTHONPATH ~/.hermes/venvs/finance/bin/python3 scripts/fetch_holdings.py
+# 只打印不落盘：加 --dry-run
+```
+
+脚本从 `~/.hermes/mcp-tokens/TZZB*.json` 取 OAuth 令牌（与 Hermes 共用，过期自动刷新并写回），
+调 TZZB MCP 的 `promptAccountSelection` / `queryStockPosition` / `queryPnlSummary`，
+输出 `public/data/holdings.json`。**CI 不跑这一步**：仓库里的是上次生成的快照，
+页面「数据日 / 生成时间」即快照时间，要更新就本地重跑并提交。
 
 ---
 
