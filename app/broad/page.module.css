@@ -158,6 +158,130 @@
   color: var(--text-dim);
 }
 
+/* ---------- 视图切换 ---------- */
+.switch {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--card-bg);
+  align-self: flex-start;
+}
+
+.switchBtn {
+  padding: 0.3rem 0.7rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.switchBtn:hover {
+  color: var(--text-bright);
+}
+
+.switchOn {
+  background: var(--row-hover-bg);
+  color: var(--text-bright);
+  font-weight: 500;
+}
+
+/* ---------- 综合分位列 ---------- */
+.thHint {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.66rem;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.scoreCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  min-width: 5.4rem;
+}
+
+.scoreNum {
+  padding: 0.05rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--row-bg);
+  box-shadow: inset 0 0 0 1px var(--row-border);
+}
+
+.trackFill {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 3px;
+  opacity: 0.5;
+}
+
+.trackDot {
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 0 0 2px var(--card-bg);
+}
+
+.rangeText {
+  font-size: 0.66rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 股债 / ROE 单元格 ---------- */
+.erpCell,
+.roeCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.delta {
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.up {
+  color: #10b981;
+}
+
+.down {
+  color: #ef4444;
+}
+
+.warn {
+  padding: 0.02rem 0.25rem;
+  border-radius: 5px;
+  color: #f59e0b;
+  background: #f59e0b1f;
+  border: 1px solid #f59e0b40;
+}
+
 /* ---------- 说明区 ---------- */
 .faq {
   background: var(--card-bg);
